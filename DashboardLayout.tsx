@@ -12,25 +12,41 @@ export default function DashboardLayout({
 }) {
   const [isSidebarOpen, setSidebarOpen] = React.useState(false);
 
+  React.useEffect(() => {
+    const handleResize = () => {
+      // Tailwind's `md` breakpoint is 768px
+      if (window.innerWidth >= 768) {
+        setSidebarOpen(false);
+      }
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
   return (
-    <div className="grid min-h-screen w-full md:grid-cols-[20rem_1fr] lg:grid-cols-[20rem_1fr]">
+    <div className="grid min-h-screen w-full md:grid-cols-[20rem_1fr]">
       {/* Mobile Sidebar Overlay */}
       {isSidebarOpen && (
         <div
+          role="button"
+          tabIndex={0}
           className="fixed inset-0 z-40 bg-black/40 md:hidden"
           onClick={() => setSidebarOpen(false)}
+          onKeyDown={(e) => e.key === 'Enter' && setSidebarOpen(false)}
+          aria-label="Close sidebar"
         />
       )}
 
       {/* Sidebar */}
       <Sidebar
         className={cn(
-          'hidden md:flex',
-          isSidebarOpen && 'flex fixed inset-y-0 left-0 z-50'
+          'hidden md:block',
+          isSidebarOpen && 'fixed inset-y-0 left-0 z-50 flex w-80 flex-col'
         )}
       />
 
-      <div className="flex flex-col">
+      <div className="flex flex-col" aria-hidden={isSidebarOpen}>
         {/* Header */}
         <Header onMenuClick={() => setSidebarOpen(true)} />
 
